@@ -1,0 +1,25 @@
+# 共通の設定（テンプレート）を定義します
+default: &default
+  adapter: mysql2              # MySQLという種類のデータベースに接続するためのアダプターです
+  encoding: utf8mb4            # 日本語や絵文字が文字化けしないようにするための設定です
+  pool: <%= ENV.fetch("RAILS_MAX_THREADS") { 5 } %> # 同時に処理できる接続数の上限です
+  username: root               # データベースにログインするためのユーザー名です
+  password: password           # データベースにログインするためのパスワード（合鍵）です
+  host: db                     # 接続先です。Docker環境では「db」という名前に設定することが一般的です
+
+# 開発環境（自分のPCでプログラムを作っているとき）の設定
+development:
+  <<: *default                 # 上記の「default」の内容をすべてコピーして使います
+  database: app_development    # 開発環境用のデータを保存する箱の名前です
+
+# テスト環境（プログラムが正しく動くか自動チェックするとき）の設定
+test:
+  <<: *default                 # 上記の「default」の内容をすべてコピーして使います
+  database: app_test           # テスト環境用のデータを保存する箱の名前です
+
+# 本番環境（アプリをインターネットに公開したとき）の設定
+production:
+  <<: *default                 # 上記の「default」の内容をすべてコピーして使います
+  database: app_production     # 本番環境用のデータを保存する箱の名前です
+  username: root               # 本番用のユーザー名（通常はrootではなく別の名前を検討しますが、今回は指示通りです）
+  password: <%= ENV["APP_DATABASE_PASSWORD"] %> # パスワードは漏洩防止のため「環境変数」から読み込みます
